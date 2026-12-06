@@ -1,0 +1,27 @@
+name: build-roothide
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - roothide-build
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare Theos
+        uses: Sini921/theos-action@main
+      - name: Install packaging tools
+        run: brew install dpkg ldid || true
+      - name: Build roothide package
+        run: |
+          make clean || true
+          THEOS_PACKAGE_SCHEME=roothide make TARGET=iphone:clang:latest:15.0 package FINALPACKAGE=1
+      - name: Upload deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: Unlocker-roothide
+          path: packages/*.deb
+          if-no-files-found: error
